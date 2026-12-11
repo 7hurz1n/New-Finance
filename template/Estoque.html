@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Finance — Estoque</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS em /static/*.css e JS em /js/*.js -->
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/Negocio.css">
+  <link rel="stylesheet" href="/static/proativa.css">
+  <link rel="stylesheet" href="/static/Estoque.css">
+</head>
+<body>
+
+  <!-- Ícones (sprite) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">New <span>Finance</span></a>
+      <nav class="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="calculadora.html">Calculadora</a>
+        <a href="Estoque.html" aria-current="page">Estoque</a>
+        <a href="Vendas.html">Vendas</a>
+        <a href="metas.html">Metas</a>
+        <a href="importar.html">Importar extratos</a>
+      </nav>
+      <a class="account" href="perfil.html">
+        <svg class="icon icon--lg"><use href="#i-user"/></svg>
+        <span class="account__text"><b>Lucas Oliveira</b><small>Minha conta</small></span>
+        <svg class="icon icon--sm"><use href="#i-chevron"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <div class="page-head">
+        <div>
+          <h1>Estoque</h1>
+          <p>Cadastre produtos, ajuste quantidades e saiba o que precisa de reposição.</p>
+        </div>
+      </div>
+
+      <div class="dpage">
+
+        <div class="dgrid dgrid--2">
+          <!-- Cadastrar produto -->
+          <section class="dcard" id="cardCadastro" style="--i:0" aria-labelledby="tCad">
+            <header class="dcard__head">
+              <h2 id="tCad">Cadastrar produto</h2>
+              <p>Adicione um item à lista do seu negócio.</p>
+            </header>
+            <form class="dform" id="formProd" novalidate>
+              <div class="drow">
+                <div class="field"><label for="pNome">Nome do produto *</label><input id="pNome" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Controle"></div>
+                <div class="field is-fixa" style="width:167px"><label for="pCat">Categoria</label><div class="sel with-btn"><select id="pCat"></select></div></div>
+              </div>
+              <div class="drow">
+                <div class="field"><label for="pCusto">Custo unitário *</label><input class="money" id="pCusto" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00"></div>
+                <div class="field"><label for="pPreco">Preço de venda *</label><input class="money" id="pPreco" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00"></div>
+              </div>
+              <div class="drow">
+                <div class="field"><label for="pQtd">Estoque inicial *</label><input id="pQtd" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0"></div>
+                <div class="field"><label for="pMin">Estoque mínimo *</label><input id="pMin" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0"></div>
+              </div>
+              <div class="dfoot">
+                <p class="dica-y dica-y--n">* Campos obrigatórios</p>
+                <button class="btn btn--sm" type="submit">Salvar produto</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Movimentar estoque -->
+          <section class="dcard" id="cardMov" style="--i:1" aria-labelledby="tMov">
+            <header class="dcard__head">
+              <h2 id="tMov">Movimentar estoque</h2>
+              <p>Registre uma entrada ou saída com o motivo do ajuste.</p>
+            </header>
+            <form class="dform" id="formMov" novalidate>
+              <div class="drow">
+                <div class="field"><label for="mProd">Produto *</label><div class="sel with-btn"><select id="mProd"></select></div></div>
+                <div class="field is-fixa" style="width:126px"><label for="mQtd">Quantidade *</label><input id="mQtd" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" placeholder="0"></div>
+              </div>
+              <div class="drow">
+                <div class="field"><label for="mTipo">Tipo de movimentação *</label><div class="sel with-btn"><select id="mTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div></div>
+                <div class="field"><label for="mMotivo">Motivo *</label><div class="sel with-btn"><select id="mMotivo"></select></div></div>
+              </div>
+              <div class="field"><label for="mObs">Observação (opcional)</label><input id="mObs" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: reposição do fornecedor"></div>
+              <div class="dfoot">
+                <p class="dica-y dica-y--n" id="mDica">Ex.: reposição, perda ou devolução.</p>
+                <button class="btn btn--sm" type="submit">Registrar movimento</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- Produtos em estoque -->
+        <section class="dcard" id="cardLista" style="--i:2" aria-labelledby="tLista">
+          <div class="dcard__top">
+            <header class="dcard__head">
+              <h2 id="tLista">Produtos em estoque</h2>
+              <p id="subLista">Nenhum produto cadastrado ainda</p>
+            </header>
+            <div class="select" data-select>
+              <button type="button" class="select__btn fbtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="catLabel">Categoria: todas</span>
+                <svg class="icon icon--sm"><use href="#i-chevron"/></svg>
+              </button>
+              <ul class="select__list" role="listbox" aria-label="Categoria" hidden></ul>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th><th scope="col" class="col-cat">Categoria</th>
+                  <th scope="col" class="col-custo">Custo unitário</th><th scope="col" class="col-preco">Preço de venda</th>
+                  <th scope="col" class="col-saldo">Saldo</th><th scope="col" class="col-min">Mínimo</th>
+                  <th scope="col" class="col-sit">Situação</th>
+                </tr>
+              </thead>
+              <tbody id="listaProd"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Histórico de movimentações -->
+        <section class="dcard" id="cardHist" style="--i:3" aria-labelledby="tHist">
+          <header class="dcard__head">
+            <h2 id="tHist">Histórico de movimentações</h2>
+            <p>Entradas e saídas mais recentes, incluindo baixas por venda.</p>
+          </header>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th><th scope="col" class="col-data">Data e hora</th>
+                  <th scope="col" class="col-tipo">Tipo</th><th scope="col" class="col-qtd2">Quantidade</th>
+                  <th scope="col" class="col-motivo">Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="listaMov"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>New Finance • Organize hoje. Faça seu negócio crescer.</span>
+      <nav><a href="/static/Termos_de_Uso_e_Politica_de_Privacidade_-_New_Finance.pdf" target="_blank" rel="noopener">Privacidade</a><a href="/static/Termos_de_Uso_e_Politica_de_Privacidade_-_New_Finance.pdf" target="_blank" rel="noopener">Termos de uso</a></nav>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Assistente -->
+  <section class="chat" id="chat" aria-label="Assistente financeiro">
+    <div class="chat__log" id="chatLog" aria-live="polite">
+      <p class="msg msg--bot">Olá, sou seu assistente inteligente de gestão financeira e professor nas horas vagas, como posso ajudar?</p>
+    </div>
+    <form class="chat__form" id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" placeholder="comece com uma pergunta" aria-label="Sua pergunta">
+      <button class="chat__send" type="submit" aria-label="Enviar"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <button class="fab is-new" id="fab" type="button" aria-label="Abrir assistente" aria-expanded="false">
+    <svg class="icon i-sparkle"><use href="#i-sparkle"/></svg>
+    <svg class="icon i-close"><use href="#i-close"/></svg>
+  </button>
+
+  <!-- IA proativa -->
+  <button class="aiside" id="aiSide" type="button" aria-pressed="true" title="Ligar ou desligar a IA proativa" aria-label="Ligar ou desligar a IA proativa">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    <em id="aiCount"></em>
+  </button>
+
+  <section class="aipop" id="aiPop" role="dialog" aria-label="Dica da IA proativa" hidden>
+    <header class="aipop__head">
+      <svg class="icon icon--sm"><use href="#i-sparkle"/></svg>
+      <b>Dica da sua IA proativa</b>
+      <button class="aipop__x" type="button" aria-label="Fechar"><svg class="icon icon--sm"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="aipop__log" id="aiLog" aria-live="polite"></div>
+    <div class="aipop__acts" id="aiActs"></div>
+    <form class="aipop__form" id="aiForm" autocomplete="off">
+      <input id="aiInput" type="text" placeholder="Pergunte sobre isto…" aria-label="Sua pergunta">
+      <button class="chat__send" type="submit" aria-label="Enviar"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/Negocio.js"></script>
+  <script src="/js/Estoque.js"></script>
+  <script src="/js/dicas_estoque.js"></script>
+  <script src="/js/proativa.js"></script>
+</body>
+</html>

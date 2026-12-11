@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Finance — Vendas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS em /static/*.css e JS em /js/*.js -->
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/Negocio.css">
+  <link rel="stylesheet" href="/static/proativa.css">
+</head>
+<body>
+
+  <!-- Ícones (sprite) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">New <span>Finance</span></a>
+      <nav class="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="calculadora.html">Calculadora</a>
+        <a href="Estoque.html">Estoque</a>
+        <a href="Vendas.html" aria-current="page">Vendas</a>
+        <a href="metas.html">Metas</a>
+        <a href="importar.html">Importar extratos</a>
+      </nav>
+      <a class="account" href="perfil.html">
+        <svg class="icon icon--lg"><use href="#i-user"/></svg>
+        <span class="account__text"><b>Lucas Oliveira</b><small>Minha conta</small></span>
+        <svg class="icon icon--sm"><use href="#i-chevron"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <div class="page-head">
+        <div>
+          <h1>Vendas</h1>
+          <p>Registre vendas, acompanhe o histórico e veja quais produtos mais rendem.</p>
+        </div>
+      </div>
+
+      <div class="dpage">
+
+        <div class="dgrid dgrid--venda">
+          <!-- Nova venda -->
+          <section class="dcard" id="cardVenda" style="--i:0" aria-labelledby="tVenda">
+            <header class="dcard__head">
+              <h2 id="tVenda">Nova venda</h2>
+              <p>Escolha o produto, a quantidade e como o cliente pagou.</p>
+            </header>
+            <form class="dform" id="formVenda" novalidate>
+              <div class="drow">
+                <div class="field">
+                  <label for="vProd">Produto *</label>
+                  <div class="sel with-btn"><select id="vProd"></select></div>
+                  <p class="dica-y" id="vDicaProd">Escolha o produto para ver o saldo.</p>
+                </div>
+                <div class="field is-fixa" style="width:150px">
+                  <label for="vQtd">Quantidade *</label>
+                  <input id="vQtd" type="number" inputmode="numeric" min="1" step="1" value="1" autocomplete="off">
+                  <p class="dica-y" id="vDicaQtd">&nbsp;</p>
+                </div>
+              </div>
+              <div>
+                <p class="dlabel" id="vFormaLab">Forma de pagamento *</p>
+                <div class="chips" role="radiogroup" aria-labelledby="vFormaLab">
+                  <label class="chip"><input type="radio" name="forma" value="pix" checked><span>Pix</span></label>
+                  <label class="chip"><input type="radio" name="forma" value="dinheiro"><span>Dinheiro</span></label>
+                  <label class="chip"><input type="radio" name="forma" value="debito"><span>Cartão de débito</span></label>
+                  <label class="chip"><input type="radio" name="forma" value="credito"><span>Cartão de crédito</span></label>
+                  <label class="chip"><input type="radio" name="forma" value="fiado"><span>A prazo / fiado</span></label>
+                </div>
+              </div>
+              <p class="dica-y dica-y--n" id="vNota" aria-live="polite">Ao confirmar, as unidades serão baixadas do estoque.</p>
+            </form>
+          </section>
+
+          <!-- Resumo da venda -->
+          <section class="dcard resumo" id="cardResumo" style="--i:1" aria-labelledby="tResumo">
+            <div>
+              <header class="dcard__head">
+                <h2 id="tResumo">Resumo da venda</h2>
+                <p>Confira antes de registrar.</p>
+              </header>
+              <div class="resumo__linhas" style="display:grid;gap:12px;margin-top:14px" aria-live="polite">
+                <div class="resumo__linha"><span>Preço unitário</span><span id="rUnit">R$ 0,00</span></div>
+                <div class="resumo__linha"><span>Lucro estimado</span><span id="rLucro">R$ 0,00 · 0%</span></div>
+              </div>
+            </div>
+            <div style="display:grid;gap:14px">
+              <div class="resumo__total"><span>Total da venda</span><strong id="rTotal">R$ 0,00</strong></div>
+              <button class="btn btn--sm" type="submit" form="formVenda" id="vSalvar">Registrar venda <svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Histórico de vendas -->
+        <section class="dcard" id="cardHistV" style="--i:2" aria-labelledby="tHistV">
+          <header class="dcard__head">
+            <h2 id="tHistV">Histórico de vendas</h2>
+            <p>Vendas recentes, com valor, lucro estimado e status do pagamento.</p>
+          </header>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th><th scope="col" class="col-data">Data e hora</th>
+                  <th scope="col" class="col-qtdv">Qtd.</th><th scope="col" class="col-pag">Pagamento</th>
+                  <th scope="col" class="col-total">Total</th><th scope="col" class="col-lucro">Lucro estimado</th>
+                  <th scope="col" class="col-status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="listaVendas"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Desempenho de produtos -->
+        <section class="desempenho" aria-labelledby="tDesemp">
+          <div class="desempenho__top">
+            <div>
+              <h2 id="tDesemp">Desempenho de produtos</h2>
+              <p>Os produtos que mais se destacam neste mês.</p>
+            </div>
+            <span class="pill" id="mesLabel">Mês atual</span>
+          </div>
+          <div class="destaques">
+            <article class="destaque" id="destVendido" style="--i:3">
+              <div class="destaque__top"><span>Produto mais vendido</span><span class="pill">Volume</span></div>
+              <div class="destaque__linha"><span id="dvNome">—</span><span id="dvValor">—</span></div>
+              <p class="destaque__nota" id="dvNota">Registre vendas neste mês para ver aqui.</p>
+            </article>
+            <article class="destaque destaque--lucro" id="destLucro" style="--i:4">
+              <div class="destaque__top"><span>Produto mais lucrativo</span><span class="pill pill--ok">Lucro</span></div>
+              <div class="destaque__linha"><span id="dlNome">—</span><span id="dlValor">—</span></div>
+              <p class="destaque__nota" id="dlNota">Registre vendas neste mês para ver aqui.</p>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>New Finance • Organize hoje. Faça seu negócio crescer.</span>
+      <nav><a href="/static/Termos_de_Uso_e_Politica_de_Privacidade_-_New_Finance.pdf" target="_blank" rel="noopener">Privacidade</a><a href="/static/Termos_de_Uso_e_Politica_de_Privacidade_-_New_Finance.pdf" target="_blank" rel="noopener">Termos de uso</a></nav>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Assistente -->
+  <section class="chat" id="chat" aria-label="Assistente financeiro">
+    <div class="chat__log" id="chatLog" aria-live="polite">
+      <p class="msg msg--bot">Olá, sou seu assistente inteligente de gestão financeira e professor nas horas vagas, como posso ajudar?</p>
+    </div>
+    <form class="chat__form" id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" placeholder="comece com uma pergunta" aria-label="Sua pergunta">
+      <button class="chat__send" type="submit" aria-label="Enviar"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <button class="fab is-new" id="fab" type="button" aria-label="Abrir assistente" aria-expanded="false">
+    <svg class="icon i-sparkle"><use href="#i-sparkle"/></svg>
+    <svg class="icon i-close"><use href="#i-close"/></svg>
+  </button>
+
+  <!-- IA proativa -->
+  <button class="aiside" id="aiSide" type="button" aria-pressed="true" title="Ligar ou desligar a IA proativa" aria-label="Ligar ou desligar a IA proativa">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    <em id="aiCount"></em>
+  </button>
+
+  <section class="aipop" id="aiPop" role="dialog" aria-label="Dica da IA proativa" hidden>
+    <header class="aipop__head">
+      <svg class="icon icon--sm"><use href="#i-sparkle"/></svg>
+      <b>Dica da sua IA proativa</b>
+      <button class="aipop__x" type="button" aria-label="Fechar"><svg class="icon icon--sm"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="aipop__log" id="aiLog" aria-live="polite"></div>
+    <div class="aipop__acts" id="aiActs"></div>
+    <form class="aipop__form" id="aiForm" autocomplete="off">
+      <input id="aiInput" type="text" placeholder="Pergunte sobre isto…" aria-label="Sua pergunta">
+      <button class="chat__send" type="submit" aria-label="Enviar"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/Negocio.js"></script>
+  <script src="/js/Vendas.js"></script>
+  <script src="/js/Dicas-vendas.js"></script>
+  <script src="/js/proativa.js"></script>
+</body>
+</html>

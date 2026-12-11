@@ -1,0 +1,45 @@
+/* Vendas — usa as variáveis e componentes de style.css e negocio.css */
+
+.biz--first { margin-top: 0; }
+
+/* ---------- Formulário de nova venda ---------- */
+.vf-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; margin-top: 14px; }
+.vf-info {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin: 16px 0 8px; padding: 12px 14px;
+  background: var(--cream); border: 1.5px solid var(--yellow); border-radius: 10px;
+}
+.vf-info div { display: grid; gap: 2px; }
+.vf-info span { font-size: 11px; }
+.vf-info strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.vf-info strong.is-bad { color: #8f2f29; }
+#formVenda .btn { margin-top: 14px; }
+#vNota { margin: 6px 0 0; }
+
+/* ---------- Histórico ---------- */
+.tbl .forma { display: block; margin-top: 3px; font-size: 11px; color: #3d4f52; }
+.tbl-wrap--hist { max-height: 420px; overflow-y: auto; }
+.pill--pend { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* ---------- Cartões de desempenho ---------- */
+.perf { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.perfcard { display: grid; gap: 4px; align-content: start; }
+.perfcard__icon {
+  display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 4px;
+  border-radius: 50%; background: var(--deep); color: var(--yellow);
+}
+.perfcard__tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.perfcard h3 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.perfcard p:last-child { font-size: 12px; line-height: 1.45; }
+
+/* IA proativa em Vendas */
+#boxVenda, #boxHistV, .perfcard { position: relative; }
+
+@media (max-width: 1000px) {
+  .vf-grid { grid-template-columns: 1fr 1fr; }
+  .vf-grid .field:first-child { grid-column: 1 / -1; }
+  .vf-info { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .vf-grid, .perf { grid-template-columns: 1fr; }
+}
