@@ -57,14 +57,6 @@
 .dcard .field input[aria-invalid="true"], .dcard .field select[aria-invalid="true"] { border-color: var(--red); }
 .dcard .field input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
 
-/* Campo de escolha com a setinha ▾ */
-.sel { position: relative; }
-.sel select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; }
-.sel::after {
-  content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  font-size: 14px; font-weight: 700; color: var(--deep); pointer-events: none;
-}
-
 /* Textos amarelos de ajuda */
 .dica-y { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--yellow); }
 .dica-y--n { font-weight: 400; }
@@ -159,6 +151,32 @@
 
 /* ---------- IA proativa: alvos precisam ser "referência" de posição ---------- */
 .dcard .pin, .destaque .pin { border-color: var(--bg); }
+
+/* Selects dos formulários com o mesmo estilo do seletor de mês */
+.sel select, .sel select::picker(select) { appearance: base-select; }
+
+.sel select {
+  width: 100%; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink);
+  background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px;
+  padding: 9px 14px; cursor: pointer; transition: box-shadow .2s;
+}
+.sel select:hover { box-shadow: 0 0 0 3px rgba(221, 206, 0, .25); }
+.sel select::picker-icon {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%230F0F0F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  transition: transform .2s;}
+.sel select:open::picker-icon { transform: rotate(180deg); }
+
+.sel select::picker(select) {
+  background: var(--bg); border: 1.5px solid var(--ink); border-radius: 10px;
+  padding: 6px; margin-block: 6px; box-shadow: 0 12px 28px rgba(12, 53, 60, .25);
+  animation: pop .16s ease-out;
+  transform-origin: top right;
+}
+.sel option { padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.sel option:hover { transform: scale(1.05); transform-origin: left; color: black; background: none; }
+.sel option:checked { background: var(--yellow); color: black; }
+.sel option::checkmark { display: none; }
+
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1000px) {
