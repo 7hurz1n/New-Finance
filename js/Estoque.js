@@ -32,14 +32,35 @@
     if (itens.some(([v]) => v === atual)) select.value = atual;
   };
 
-  const f = { nome: $('#pNome'), cat: $('#pCat'), custo: $('#pCusto'), preco: $('#pPreco'), qtd: $('#pQtd'), min: $('#pMin') };
-  const m = { prod: $('#mProd'), qtd: $('#mQtd'), tipo: $('#mTipo'), motivo: $('#mMotivo'), obs: $('#mObs'), dica: $('#mDica') };
+  const f = { nome: $('#pNome'), cat: $('#pCat'), custo: $('#pCusto'), preco: $('#pPreco'), qtd: $('#pQtd'), min: $('#pMin'), temVal: $('#pTemVal'), val: $('#pVal'), valDica: $('#pValDica') };
+  const m = { prod: $('#mProd'), qtd: $('#mQtd'), tipo: $('#mTipo'), motivo: $('#mMotivo'), obs: $('#mObs'), dica: $('#mDica'), val: $('#mVal'), valLab: $('#mValLab') };
   const DICA_PADRAO = m.dica.textContent;
 
   function renderCampos() {
     opcoes(f.cat, 'Selecionar', N.categorias().map((c) => [c, c]));
     opcoes(m.prod, 'Selecionar produto', N.produtos().map((p) => [p.id, p.nome]));
     opcoes(m.motivo, 'Selecionar motivo', N.MOTIVOS[m.tipo.value].map((x) => [x, x]));
+  }
+
+  /* ---------- Validade: célula da tabela (próximo lote a vencer) ---------- */
+  function celulaValidade(p) {
+    const td = el('td', 'val');
+    const lotes = N.lotes(p);
+    if (!lotes.length) {
+      const s = el('span', 'val__nada', '—');
+      s.title = p.temValidade ? 'Nenhum lote com validade em estoque' : 'Sem validade';
+      td.appendChild(s);
+      return td;
+    }
+    const prox = lotes[0], st = N.statusValidade(prox.validade);
+    const linha = el('div', 'val__linha');
+    linha.appendChild(el('span', 'val__data', N.dataBR(prox.validade)));
+    if (st.tipo === 'vencida') linha.appendChild(el('span', 'pill pill--critico', 'Vencida'));
+    else if (st.tipo === 'perto') linha.appendChild(el('span', 'pill pill--atencao', st.dias === 0 ? 'Vence hoje' : st.dias === 1 ? 'Vence amanhã' : `Vence em ${st.dias} dias`));
+    if (lotes.length > 1) linha.appendChild(el('span', 'val__mais', `+${lotes.length - 1} ${lotes.length - 1 === 1 ? 'lote' : 'lotes'}`));
+    td.appendChild(linha);
+    td.title = lotes.map((l) => `${N.dataBR(l.validade)} (${num(l.rest)} un.)`).join(' · ');
+    return td;
   }
 
   /* ---------- Lista de produtos ---------- */
@@ -56,7 +77,7 @@
     ui.lista.replaceChildren();
     if (!ps.length) {
       const tr = el('tr'), td = el('td', 'vazio', todos.length ? 'Nenhum produto nesta categoria.' : 'Cadastre o primeiro produto no formulário acima.');
-      td.colSpan = 7;
+      td.colSpan = 8;
       tr.appendChild(td);
       ui.lista.appendChild(tr);
       return;
@@ -67,7 +88,7 @@
       const sit = N.situacao(p);
       const tdSit = el('td');
       tdSit.appendChild(el('span', SIT[sit][1], SIT[sit][0]));
-      tr.append(el('td', 'forte', p.nome), el('td', null, p.categoria || 'Sem categoria'), el('td', null, brl(p.custo)), el('td', null, brl(p.preco)), el('td', null, `${num(p.qtd)} un.`), el('td', null, `${num(p.minimo)} un.`), tdSit);
+      tr.append(el('td', 'forte', p.nome), el('td', null, p.categoria || 'Sem categoria'), el('td', null, brl(p.custo)), el('td', null, brl(p.preco)), el('td', null, `${num(p.qtd)} un.`), el('td', null, `${num(p.minimo)} un.`), celulaValidade(p), tdSit);
       ui.lista.appendChild(tr);
     });
     novoId = null;
@@ -80,7 +101,7 @@
     const lista = N.movimentos().slice(0, 12);
     if (!lista.length) {
       const tr = el('tr'), td = el('td', 'vazio', 'Nenhuma movimentação ainda.');
-      td.colSpan = 5;
+      td.colSpan = 6;
       tr.appendChild(td);
       ui.mov.appendChild(tr);
       return;
@@ -92,7 +113,7 @@
       const tdTipo = el('td');
       tdTipo.appendChild(el('span', entrada ? 'pill pill--ok' : 'pill', entrada ? 'Entrada' : 'Saída'));
       const motivo = [x.motivo, x.obs].filter(Boolean).join(' — ');
-      tr.append(el('td', 'forte', nomes.get(x.produtoId) || 'Produto removido'), el('td', null, dataTxt(x.data)), tdTipo, el('td', null, `${entrada ? '+' : '−'}${num(x.qtd)} un.`), el('td', null, motivo));
+      tr.append(el('td', 'forte', nomes.get(x.produtoId) || 'Produto removido'), el('td', null, dataTxt(x.data)), tdTipo, el('td', null, `${entrada ? '+' : '−'}${num(x.qtd)} un.`), el('td', null, x.validade ? N.dataBR(x.validade) : '—'), el('td', null, motivo));
       ui.mov.appendChild(tr);
     });
   }
@@ -153,20 +174,23 @@
       check(f.preco, parseMoney(f.preco.value) > 0, 'Informe o preço de venda.'),
       check(f.qtd, inteiro(f.qtd), 'Informe um número inteiro, de 0 em diante.'),
       check(f.min, inteiro(f.min), 'Informe um número inteiro, de 0 em diante.'),
+      check(f.val, !(f.temVal.checked && Number(f.qtd.value) > 0) || N.dataValida(f.val.value), 'Informe a validade do estoque inicial.'),
     ].every(Boolean);
     if (!ok) return primeiroErro(e.target);
 
     const r = N.criarProduto({
       nome: f.nome.value, categoria: f.cat.value, custo: parseMoney(f.custo.value), preco: parseMoney(f.preco.value),
       qtd: Number(f.qtd.value), minimo: Number(f.min.value),
+      temValidade: f.temVal.checked, validade: f.val.value,
     });
     if (!r.ok) {
-      const campo = { nome: f.nome, custo: f.custo, preco: f.preco, qtd: f.qtd, minimo: f.min }[r.campo] || f.nome;
+      const campo = { nome: f.nome, custo: f.custo, preco: f.preco, qtd: f.qtd, minimo: f.min, validade: f.val }[r.campo] || f.nome;
       check(campo, false, r.erro);
       return campo.focus();
     }
     novoId = r.produto.id;
     e.target.reset();
+    sincValidadeCadastro();
     renderTudo();
     toast(`“${r.produto.nome}” cadastrado no estoque!`);
     f.nome.focus();
@@ -174,6 +198,7 @@
 
   /* ---------- Movimentar estoque ---------- */
   function previa() {
+    sincValidadeMov();
     const p = N.getProduto(m.prod.value), n = Number(m.qtd.value);
     if (p && Number.isInteger(n) && n > 0) {
       const depois = p.qtd + (m.tipo.value === 'entrada' ? n : -n);
@@ -196,16 +221,18 @@
       check(m.prod, !!p, 'Escolha o produto.'),
       check(m.qtd, Number.isInteger(n) && n >= 1, 'Informe uma quantidade inteira, de 1 em diante.'),
       check(m.motivo, !!m.motivo.value, 'Escolha o motivo.'),
+      check(m.val, saida || !p || !p.temValidade || N.dataValida(m.val.value), 'Informe a validade deste lote.'),
     ].every(Boolean);
     if (!ok) return primeiroErro(e.target);
     if (saida && n > p.qtd) { check(m.qtd, false, `Só há ${num(p.qtd)} un. em estoque.`); return m.qtd.focus(); }
 
-    const r = N.movimentar({ produtoId: p.id, direcao: m.tipo.value, motivo: m.motivo.value, qtd: n, obs: m.obs.value });
-    if (!r.ok) { check(m.qtd, false, r.erro); return m.qtd.focus(); }
+    const r = N.movimentar({ produtoId: p.id, direcao: m.tipo.value, motivo: m.motivo.value, qtd: n, obs: m.obs.value, validade: m.val.value });
+    if (!r.ok) { const alvo = r.campo === 'validade' ? m.val : m.qtd; check(alvo, false, r.erro); return alvo.focus(); }
     const antes = m.prod.value;
     novoMov = true;
     m.qtd.value = '';
     m.obs.value = '';
+    m.val.value = '';
     m.motivo.value = '';
     renderTudo();
     m.prod.value = antes;
@@ -213,6 +240,29 @@
     toast(`Estoque atualizado: ${r.produto.nome} agora tem ${num(r.produto.qtd)} un.`);
     novoMov = false;
   });
+
+  /* ---------- Validade: interruptor do cadastro e campo do lote ---------- */
+  // Cadastro: o campo de data só fica ativo quando o interruptor está ligado
+  function sincValidadeCadastro() {
+    const ligado = f.temVal.checked;
+    f.val.disabled = !ligado;
+    if (!ligado) { f.val.value = ''; check(f.val, true, ''); }
+    const zerado = ligado && f.qtd.value.trim() !== '' && Number(f.qtd.value) === 0;
+    f.valDica.textContent = zerado ? 'Com estoque inicial 0, a validade é pedida na primeira entrada.' : '';
+    f.valDica.hidden = !zerado;
+  }
+  f.temVal.addEventListener('change', sincValidadeCadastro);
+  f.qtd.addEventListener('input', sincValidadeCadastro);
+
+  // Movimentar: a validade só é pedida em ENTRADAS de produtos que têm validade
+  function sincValidadeMov() {
+    const p = N.getProduto(m.prod.value);
+    const precisa = m.tipo.value === 'entrada' && !!p && !!p.temValidade;
+    m.val.disabled = !precisa;
+    if (!precisa) { m.val.value = ''; check(m.val, true, ''); }
+    m.valLab.textContent = precisa ? 'Validade do lote *' : 'Validade do lote';
+    m.val.title = precisa ? '' : !p ? 'Escolha o produto' : !p.temValidade ? 'Este produto não tem validade' : 'A validade é pedida só nas entradas';
+  }
 
   /* ---------- Atalhos usados pela IA proativa ---------- */
   const destacar = (card) => {
@@ -244,4 +294,6 @@
   });
 
   renderTudo();
+  sincValidadeCadastro();
+  sincValidadeMov();
 })();
