@@ -75,6 +75,17 @@
                 <div class="field"><label for="pQtd">Estoque inicial *</label><input id="pQtd" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0"></div>
                 <div class="field"><label for="pMin">Estoque mínimo *</label><input id="pMin" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0"></div>
               </div>
+              <div class="drow">
+                <div class="field field--sw">
+                  <label class="switch" for="pTemVal">
+                    <input id="pTemVal" type="checkbox" role="switch">
+                    <span class="switch__trilho" aria-hidden="true"></span>
+                    <span class="switch__txt">Este produto tem validade</span>
+                  </label>
+                </div>
+                <div class="field"><label for="pVal">Validade do estoque inicial</label><input id="pVal" type="date" disabled></div>
+              </div>
+              <p class="dica-y dica-y--n" id="pValDica" aria-live="polite" hidden></p>
               <div class="dfoot">
                 <p class="dica-y dica-y--n">* Campos obrigatórios</p>
                 <button class="btn btn--sm" type="submit">Salvar produto</button>
@@ -97,7 +108,10 @@
                 <div class="field"><label for="mTipo">Tipo de movimentação *</label><div class="sel with-btn"><select id="mTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div></div>
                 <div class="field"><label for="mMotivo">Motivo *</label><div class="sel with-btn"><select id="mMotivo"></select></div></div>
               </div>
-              <div class="field"><label for="mObs">Observação (opcional)</label><input id="mObs" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: reposição do fornecedor"></div>
+              <div class="drow">
+                <div class="field"><label for="mObs">Observação (opcional)</label><input id="mObs" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: reposição do fornecedor"></div>
+                <div class="field is-fixa" style="width:167px"><label for="mVal" id="mValLab">Validade do lote</label><input id="mVal" type="date" disabled></div>
+              </div>
               <div class="dfoot">
                 <p class="dica-y dica-y--n" id="mDica">Ex.: reposição, perda ou devolução.</p>
                 <button class="btn btn--sm" type="submit">Registrar movimento</button>
@@ -128,6 +142,7 @@
                   <th scope="col">Produto</th><th scope="col" class="col-cat">Categoria</th>
                   <th scope="col" class="col-custo">Custo unitário</th><th scope="col" class="col-preco">Preço de venda</th>
                   <th scope="col" class="col-saldo">Saldo</th><th scope="col" class="col-min">Mínimo</th>
+                  <th scope="col" class="col-val">Próxima validade</th>
                   <th scope="col" class="col-sit">Situação</th>
                 </tr>
               </thead>
@@ -148,6 +163,7 @@
                 <tr>
                   <th scope="col">Produto</th><th scope="col" class="col-data">Data e hora</th>
                   <th scope="col" class="col-tipo">Tipo</th><th scope="col" class="col-qtd2">Quantidade</th>
+                  <th scope="col" class="col-valid">Validade</th>
                   <th scope="col" class="col-motivo">Motivo</th>
                 </tr>
               </thead>
